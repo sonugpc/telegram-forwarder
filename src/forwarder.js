@@ -1,4 +1,5 @@
 const { Api } = require("teleproto");
+const { CustomFile } = require("teleproto/client/uploads");
 const logger = require("./utils/logger");
 const whatsapp = require("./whatsapp");
 const { postToWordPress } = require("./wordpress");
@@ -16,14 +17,27 @@ async function sendText(client, destination, text) {
 
 /**
  * Sends a media message (photo, video, document, etc.) to a destination channel.
- * Re-uses the original InputMessageID to forward the actual file from Telegram's CDN.
+ * Supports both Telegram MTProto media objects and raw media Buffers (e.g. from WhatsApp webhook).
  */
 async function sendMedia(client, destination, originalMessage, captionText) {
   try {
-    // Re-forward using Telegram's native copy — this transfers the media file_id
-    // from the source to destination without re-uploading.
+    let fileToSend = originalMessage.media;
+
+    if (originalMessage._mediaBuffer) {
+      const ext = (originalMessage._mediaMimetype || "image/jpeg").split("/")[1]?.split(";")[0] || "jpg";
+      const filename = originalMessage._mediaFilename || `media.${ext}`;
+      fileToSend = new CustomFile(
+        filename,
+        originalMessage._mediaBuffer.length,
+        "",
+        originalMessage._mediaBuffer,
+      );
+    } else if (originalMessage._mediaUrl) {
+      fileToSend = originalMessage._mediaUrl;
+    }
+
     await client.sendFile(destination, {
-      file: originalMessage.media,
+      file: fileToSend,
       caption: captionText || "",
       parseMode: "md",
       forceDocument: false,
@@ -100,7 +114,11 @@ async function forwardMessage(
   const hasText = !!textToSend.trim();
 
   // 1. Forward to Telegram destinations
-  for (const destination of destinations) {
+  if (destinations.length > 0 && !client) {
+    logger.warn(`[Forwarder] Telegram client not ready — skipping ${destinations.length} Telegram destination(s)`);
+    failed += destinations.length;
+  } else {
+    for (const destination of destinations) {
     let destName = destination;
     try {
       const destEntity = await client.getEntity(destination);
@@ -146,6 +164,7 @@ async function forwardMessage(
       );
       failed++;
     }
+    }
   }
 
   // 2. Forward to WhatsApp destinations
@@ -157,8 +176,8 @@ async function forwardMessage(
         mediaType === "photo" &&
         isMediaAllowed(route, mediaType)
       ) {
-        let photoUrl = "";
-        if (originalMessage.media.photo) {
+        let photoUrl = originalMessage._mediaUrl || "";
+        if (!photoUrl && originalMessage.media.photo) {
           photoUrl = `https://media.bigtricks.in/file/${originalMessage.media.photo.id}`;
         }
         if (photoUrl) {

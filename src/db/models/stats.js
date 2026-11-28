@@ -40,15 +40,18 @@ function _emptyRoute(name) {
 
 /**
  * Records one forwarding event for a route.
+ * Accepts both `{ telegramSent, whatsappSent, wordpressSent, failed }` (from forwarder.js)
+ * and `{ telegram, whatsapp, wordpress, failed }` for backward compatibility.
  * @param {string} routeId
  * @param {string} routeName
- * @param {{ telegram?: number, whatsapp?: number, wordpress?: number, failed?: number }} counts
+ * @param {object} counts
  */
-function recordForward(
-  routeId,
-  routeName,
-  { telegram = 0, whatsapp = 0, wordpress = 0, failed = 0 } = {},
-) {
+function recordForward(routeId, routeName, counts = {}) {
+  const telegram = Number(counts.telegramSent ?? counts.telegram ?? 0) || 0;
+  const whatsapp = Number(counts.whatsappSent ?? counts.whatsapp ?? 0) || 0;
+  const wordpress = Number(counts.wordpressSent ?? counts.wordpress ?? 0) || 0;
+  const failed = Number(counts.failed ?? 0) || 0;
+
   const data = store.read();
   if (!data.totals) data.totals = _emptyTotals();
   if (!data.byRoute) data.byRoute = {};

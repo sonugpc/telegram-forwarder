@@ -58,6 +58,33 @@ function isRouteActive(schedule) {
   }
 }
 
+const entityNameCache = new Map();
+
+/**
+ * Resolves a human-readable name for a Telegram peer, with in-memory caching.
+ */
+async function resolveSourceName(client, peerId, fallbackId) {
+  if (entityNameCache.has(fallbackId)) {
+    return entityNameCache.get(fallbackId);
+  }
+  let name = fallbackId;
+  try {
+    if (client && peerId) {
+      const chat = await client.getEntity(peerId);
+      const resolved = chat.username
+        ? `@${chat.username}`
+        : chat.title || chat.firstName;
+      if (resolved) {
+        name = resolved;
+        entityNameCache.set(fallbackId, name);
+      }
+    }
+  } catch (err) {
+    // Ignore entity fetch error, keep fallbackId
+  }
+  return name;
+}
+
 /**
  * Processes a single incoming Telegram message through the route pipeline.
  * Exported as handleMessageWithMap for hot-reload support in index.js.
@@ -74,10 +101,13 @@ async function handleMessageWithMap(client, sourceMap, event) {
     return;
   }
 
+  const fromName = await resolveSourceName(client, message.peerId, channelId);
+  const displaySource = fromName !== channelId ? `${fromName} (${channelId})` : channelId;
+
   let routes = getRoutesForSource(sourceMap, channelId);
   if (routes.length === 0) {
     logger.info(
-      `[Handler] No enabled routes for channel ${channelId} — ignoring`,
+      `[Handler] No enabled routes for channel ${displaySource} — ignoring`,
     );
     return;
   }
@@ -86,7 +116,7 @@ async function handleMessageWithMap(client, sourceMap, event) {
   routes = routes.filter((r) => {
     if (!isRouteActive(r.schedule)) {
       logger.info(
-        `[Handler] Route "${r.id}" is outside active schedule window — skipping`,
+        `[Handler] Route "${r.name || r.id}" is outside active schedule window — skipping`,
       );
       return false;
     }
@@ -95,23 +125,18 @@ async function handleMessageWithMap(client, sourceMap, event) {
 
   if (routes.length === 0) return;
 
-  let fromName = channelId;
-  try {
-    const chat = await client.getEntity(message.peerId);
-    fromName = chat.username
-      ? `@${chat.username}`
-      : chat.title || chat.firstName || channelId;
-  } catch (err) {
-    // Ignore entity fetch error
-  }
-
   logger.info(
-    `[Handler] 📨 Incoming message ${message.id} from ${fromName} — matched ${routes.length} route(s)`,
+    `[Handler] 📨 Incoming message ${message.id} from ${displaySource} — matched ${routes.length} route(s)`,
   );
 
   const mediaType = getMediaType(message.media);
+  await dispatchToRoutes(client, routes, message, mediaType);
+}
 
-  // Process each matching route independently
+/**
+ * Shared route-processing & forwarding loop for both Telegram and WhatsApp sources.
+ */
+async function dispatchToRoutes(client, routes, message, mediaType) {
   for (const route of routes) {
     try {
       logger.info(
@@ -167,6 +192,103 @@ async function handleMessageWithMap(client, sourceMap, event) {
   }
 }
 
+function mapMimeToMediaType(mimetype = "") {
+  const m = String(mimetype).toLowerCase();
+  if (m.startsWith("image/")) return "photo";
+  if (m.startsWith("video/")) return "video";
+  if (m.startsWith("audio/")) return "audio";
+  return "document";
+}
+
+/**
+ * Handles an incoming WhatsApp webhook payload from whatsapp-api-bigtricks.
+ * Matches routes configured with the WhatsApp channel/chat ID in `source` or `sources`.
+ */
+async function handleWhatsAppWebhook(state, payload) {
+  const { event, data } = payload || {};
+  if (!data || !data.from) {
+    return { matched: 0, ignored: true, reason: "missing_data" };
+  }
+
+  if (event !== "message") {
+    logger.debug(`[WhatsAppIngest] Ignoring event "${event}" from ${data.from}`);
+    return { matched: 0, ignored: true, reason: `event_${event}` };
+  }
+
+  const sourceId = String(data.from);
+  const waSourceName = data.channelName || data.notifyName || sourceId;
+  let routes = getRoutesForSource(state.sourceMap, sourceId);
+  if (routes.length === 0) {
+    logger.debug(`[WhatsAppIngest] No enabled routes for ${waSourceName} — ignoring`);
+    return { matched: 0, ignored: true, reason: "no_routes" };
+  }
+
+  routes = routes.filter((r) => {
+    if (!isRouteActive(r.schedule)) {
+      logger.info(`[WhatsAppIngest] Route "${r.name || r.id}" outside active schedule — skipping`);
+      return false;
+    }
+    return true;
+  });
+
+  if (routes.length === 0) {
+    return { matched: 0, ignored: true, reason: "outside_schedule" };
+  }
+
+  logger.info(
+    `[WhatsAppIngest] 📨 Incoming WA ${data.chatType || "message"} ${data.id} from ${waSourceName} — matched ${routes.length} route(s)`,
+  );
+
+  const hasMediaBuffer = Boolean(data.hasMedia && data.media?.data);
+  const mediaType = hasMediaBuffer ? mapMimeToMediaType(data.media.mimetype) : null;
+
+  const pseudoMessage = {
+    id: data.id || `wa_${Date.now()}`,
+    date: data.timestamp || Math.floor(Date.now() / 1000),
+    message: data.body || "",
+    peerId: { channelId: sourceId },
+    _sourcePlatform: "whatsapp",
+    _mediaBuffer: hasMediaBuffer ? Buffer.from(data.media.data, "base64") : null,
+    _mediaMimetype: data.media?.mimetype || null,
+    _mediaFilename: data.media?.filename || null,
+    media: hasMediaBuffer ? { _isWhatsAppMedia: true } : null,
+  };
+
+  await dispatchToRoutes(state.telegramClient, routes, pseudoMessage, mediaType);
+  return { matched: routes.length, ignored: false };
+}
+
+/**
+ * Handles a newly polled X / Twitter tweet from twitter.js.
+ * Matches routes configured with `x:<username>` in `source` or `sources`.
+ */
+async function handleTwitterTweet(state, username, tweet) {
+  const sourceId = `x:${String(username).toLowerCase()}`;
+  let routes = getRoutesForSource(state.sourceMap, sourceId);
+  if (routes.length === 0) return { matched: 0 };
+
+  routes = routes.filter((r) => isRouteActive(r.schedule));
+  if (routes.length === 0) return { matched: 0 };
+
+  const hasImage = Boolean(tweet.imageUrl);
+  const mediaType = hasImage ? "photo" : null;
+
+  const pseudoMessage = {
+    id: tweet.id,
+    date: tweet.createdAt
+      ? Math.floor(new Date(tweet.createdAt).getTime() / 1000)
+      : Math.floor(Date.now() / 1000),
+    message: tweet.text || "",
+    peerId: { channelId: sourceId },
+    _sourcePlatform: "twitter",
+    _mediaUrl: tweet.imageUrl || null,
+    media: hasImage ? { _isTwitterMedia: true } : null,
+  };
+
+  await dispatchToRoutes(state.telegramClient, routes, pseudoMessage, mediaType);
+  return { matched: routes.length };
+}
+
 /**
  * Registers the NewMessage event listener on the Telegram client.
  * @param {TelegramClient} client
@@ -183,4 +305,11 @@ function registerHandler(client, sourceMap) {
   );
 }
 
-module.exports = { registerHandler, handleMessageWithMap };
+module.exports = {
+  registerHandler,
+  handleMessageWithMap,
+  handleWhatsAppWebhook,
+  handleTwitterTweet,
+  dispatchToRoutes,
+  isRouteActive,
+};

@@ -1,11 +1,12 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-const { loadConfig } = require("./config");
+const { loadConfig, normalizeSources } = require("./config");
 const logger = require("./utils/logger");
 const logStore = require("./utils/logStore");
 const whatsapp = require("./whatsapp");
 const statsModel = require("./db/models/stats");
+const { handleWhatsAppWebhook } = require("./handler");
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Helpers
@@ -62,7 +63,21 @@ async function fetchChannels(telegramClient) {
  */
 function createServer(state) {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: "20mb" }));
+
+  // ─── Outbound Webhook Receivers (authenticated via x-webhook-secret) ────────
+  const handleWaIngest = (req, res) => {
+    const expectedSecret = process.env.WHATSAPP_WEBHOOK_SECRET;
+    if (expectedSecret && req.headers["x-webhook-secret"] !== expectedSecret) {
+      return res.status(401).json({ success: false, error: "Invalid webhook secret" });
+    }
+    res.json({ success: true, accepted: true });
+    handleWhatsAppWebhook(state, req.body).catch((err) => {
+      logger.error(`[WhatsAppIngest] Error processing webhook: ${err.message}`);
+    });
+  };
+  app.post("/ingest/whatsapp", handleWaIngest);
+  app.post("/api/webhook/whatsapp", handleWaIngest);
 
   // Basic API Authentication (if ADMIN_PASSWORD is set)
   app.use((req, res, next) => {
@@ -105,28 +120,32 @@ function createServer(state) {
   });
 
   app.get("/status", requireAuth, (req, res) => {
-    const routeSummary = (state.routes || []).map((r) => ({
-      id: r.id,
-      name: r.name || "",
-      enabled: r.enabled !== false,
-      source: r.source,
-      destinations: r.destinations,
-      waDestinations: r.waDestinations || [],
-      wpDestinations: r.wpDestinations || [],
-      processing: {
-        enabled: r.processing?.enabled || false,
-        url: r.processing?.url || "",
-        skipOnError: r.processing?.skipOnError !== false,
-        timeoutMs: r.processing?.timeoutMs || 5000,
-      },
-      filters: r.filters || {},
-      schedule: r.schedule || {
-        enabled: false,
-        startTime: "00:00",
-        endTime: "23:59",
-        timezone: "Local",
-      },
-    }));
+    const routeSummary = (state.routes || []).map((r) => {
+      const sources = normalizeSources(r);
+      return {
+        id: r.id,
+        name: r.name || "",
+        enabled: r.enabled !== false,
+        source: sources[0] || r.source || "",
+        sources,
+        destinations: r.destinations || [],
+        waDestinations: r.waDestinations || [],
+        wpDestinations: r.wpDestinations || [],
+        processing: {
+          enabled: r.processing?.enabled || false,
+          url: r.processing?.url || "",
+          skipOnError: r.processing?.skipOnError !== false,
+          timeoutMs: r.processing?.timeoutMs || 5000,
+        },
+        filters: r.filters || {},
+        schedule: r.schedule || {
+          enabled: false,
+          startTime: "00:00",
+          endTime: "23:59",
+          timezone: "Local",
+        },
+      };
+    });
 
     res.json({
       status: "running",
@@ -214,14 +233,32 @@ function createServer(state) {
   app.post("/api/routes", requireAuth, (req, res) => {
     try {
       const body = req.body;
+      const sources = normalizeSources(body);
+      const destinations = Array.isArray(body.destinations)
+        ? body.destinations.map(String).filter(Boolean)
+        : [];
+      const waDestinations = Array.isArray(body.waDestinations)
+        ? body.waDestinations.map(String).filter(Boolean)
+        : [];
+      const wpDestinations = Array.isArray(body.wpDestinations)
+        ? body.wpDestinations
+            .map((d) => ({
+              endpoint: String(d.endpoint || ""),
+              siteurl: String(d.siteurl || ""),
+            }))
+            .filter((d) => d.endpoint)
+        : [];
+
       if (
-        !body.source ||
-        !Array.isArray(body.destinations) ||
-        body.destinations.length === 0
+        sources.length === 0 ||
+        (destinations.length === 0 &&
+          waDestinations.length === 0 &&
+          wpDestinations.length === 0)
       ) {
         return res.status(400).json({
           success: false,
-          error: "source and destinations are required",
+          error:
+            "At least one source and one destination (Telegram, WhatsApp, or WordPress) are required",
         });
       }
 
@@ -229,19 +266,11 @@ function createServer(state) {
         id: body.id || generateId(),
         name: body.name || "",
         enabled: body.enabled !== false,
-        source: String(body.source),
-        destinations: body.destinations.map(String),
-        waDestinations: Array.isArray(body.waDestinations)
-          ? body.waDestinations.map(String)
-          : [],
-        wpDestinations: Array.isArray(body.wpDestinations)
-          ? body.wpDestinations
-              .map((d) => ({
-                endpoint: String(d.endpoint || ""),
-                siteurl: String(d.siteurl || ""),
-              }))
-              .filter((d) => d.endpoint)
-          : [],
+        source: sources[0],
+        sources,
+        destinations,
+        waDestinations,
+        wpDestinations,
         processing: {
           enabled: body.processing?.enabled || false,
           url: body.processing?.url || "",
@@ -304,15 +333,20 @@ function createServer(state) {
       }
 
       const body = req.body;
+      const incomingSources =
+        body.sources !== undefined || body.source !== undefined
+          ? normalizeSources(body)
+          : normalizeSources(routes[idx]);
       const updated = {
         ...routes[idx],
         name: body.name ?? routes[idx].name,
         enabled:
           body.enabled !== undefined ? body.enabled : routes[idx].enabled,
-        source: body.source ? String(body.source) : routes[idx].source,
+        source: incomingSources[0] || routes[idx].source,
+        sources: incomingSources,
         destinations: body.destinations
           ? body.destinations.map(String)
-          : routes[idx].destinations,
+          : routes[idx].destinations || [],
         waDestinations: body.waDestinations
           ? body.waDestinations.map(String)
           : routes[idx].waDestinations || [],

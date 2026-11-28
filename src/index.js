@@ -8,6 +8,7 @@ const { createClient } = require('./client');
 const { loadConfig } = require('./config');
 const { handleMessageWithMap } = require('./handler');
 const { startServer } = require('./server');
+const { startTwitterPoller } = require('./twitter');
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Shared mutable state — passed to Express server for hot-reload support.
@@ -62,6 +63,9 @@ async function main() {
         new NewMessage({})
     );
     logger.info('[Main] ✅ Message handler registered — listening for new messages');
+
+    // 5. Start X / Twitter poller (if TWITTERAPIS_KEY is configured)
+    startTwitterPoller(state);
 
     logger.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     logger.info('  ✅ Telegram Forwarder is running');

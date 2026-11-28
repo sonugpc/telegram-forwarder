@@ -3,185 +3,388 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Telegram Forwarder Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BigTricks Router — Admin</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --primary: #3b82f6;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: #334155;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --tg: #0284c7;
+      --tg-soft: #e0f2fe;
+      --wa: #16a34a;
+      --wa-soft: #dcfce7;
+      --wp: #7c3aed;
+      --wp-soft: #ede9fe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
     }
 
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 2rem;
+      padding: 1.5rem 2rem;
+      line-height: 1.5;
     }
 
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* Header */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1rem;
-      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
     }
 
-    .tabs {
+    .header-left {
       display: flex;
-      gap: 1rem;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-left h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.25rem;
+      border-radius: 10px;
+      gap: 0.25rem;
       margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
     }
 
     .tab {
-      padding: 0.5rem 1.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 6px;
+      padding: 0.5rem 1.25rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      border-radius: 8px;
       cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.15s ease;
     }
 
+    .tab:hover { color: var(--text); background: var(--surface-alt); }
     .tab.active {
       background: var(--primary);
-      border-color: var(--primary);
+      color: #ffffff;
     }
 
-    .content-section {
-      display: none;
+    .content-section { display: none; }
+    .content-section.active { display: block; }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
 
-    .content-section.active {
-      display: block;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
     }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    #card-telegram .stat-value { color: var(--tg); }
+    #card-whatsapp .stat-value { color: var(--wa); }
+    #card-wordpress .stat-value { color: var(--wp); }
+    #card-failed .stat-value { color: var(--danger); }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 2rem;
       background: var(--surface);
-      border-radius: 8px;
-      overflow: hidden;
     }
 
-    th,
-    td {
-      padding: 1rem;
+    th, td {
+      padding: 0.9rem 1rem;
       text-align: left;
       border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background: #0f172a;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .badge {
-      padding: 0.25rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 500;
-    }
-
-    .badge.green {
-      background: rgba(16, 185, 129, 0.2);
-      color: #34d399;
-    }
-
-    .badge.red {
-      background: rgba(239, 68, 68, 0.2);
-      color: #f87171;
-    }
-
-    .badge.blue {
-      background: rgba(59, 130, 246, 0.2);
-      color: #60a5fa;
-    }
-
-    .badge.yellow {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fbbf24;
-    }
-
-    .btn {
-      padding: 0.5rem 1rem;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 500;
-      color: white;
-    }
-
-    .btn.primary {
-      background: var(--primary);
-    }
-
-    .btn.danger {
-      background: var(--danger);
-    }
-
-    .btn.small {
-      padding: 0.25rem 0.5rem;
+      vertical-align: top;
       font-size: 0.875rem;
     }
 
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbfd; }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge.green { background: var(--success-soft); color: var(--success); }
+    .badge.red { background: var(--danger-soft); color: var(--danger); }
+    .badge.blue { background: var(--tg-soft); color: var(--tg); }
+    .badge.yellow { background: var(--warning-soft); color: var(--warning); }
+    .badge.purple { background: var(--wp-soft); color: var(--wp); }
+    .badge.gray { background: var(--surface-alt); color: var(--text-muted); }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .chip.tg { background: var(--tg-soft); border-color: #bae6fd; color: #0369a1; }
+    .chip.wa { background: var(--wa-soft); border-color: #bbf7d0; color: #15803d; }
+    .chip.wp { background: var(--wp-soft); border-color: #ddd6fe; color: #6d28d9; }
+    .chip.x  { background: #e2e8f0; border-color: #cbd5e1; color: #0f172a; }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0 2px;
+      opacity: 0.7;
+    }
+    .chip button:hover { opacity: 1; }
+
+    /* Buttons */
+    .btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn.primary { background: var(--primary); color: #ffffff; }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .btn.secondary:hover { background: #e2e8f0; }
+    .btn.danger { background: var(--danger); color: #ffffff; }
+    .btn.danger:hover { background: #b91c1c; }
+    .btn.small { padding: 0.32rem 0.65rem; font-size: 0.78rem; }
+
+    /* Modals */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
       align-items: center;
       justify-content: center;
       z-index: 50;
+      padding: 1rem;
     }
-
-    .modal.active {
-      display: flex;
-    }
+    .modal.active { display: flex; }
 
     .modal-content {
       background: var(--surface);
-      padding: 2rem;
-      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
       width: 100%;
-      max-width: 600px;
-      max-height: 90vh;
+      max-width: 1020px;
+      max-height: 92vh;
       overflow-y: auto;
+      box-shadow: var(--shadow-lg);
     }
 
-    .form-group {
-      margin-bottom: 1rem;
+    /* Visual Many-to-Many Route Builder */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px 1fr;
+      gap: 1rem;
+      align-items: stretch;
+      margin: 1rem 0 1.5rem;
     }
 
+    @media (max-width: 860px) {
+      .builder-grid { grid-template-columns: 1fr; }
+    }
+
+    .builder-col {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .builder-col-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .builder-center {
+      background: var(--primary-soft);
+      border: 1px dashed #93c5fd;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    .flow-arrow {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .picker-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem;
+    }
+
+    .picker-row {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .form-group { margin-bottom: 0.9rem; }
     label {
       display: block;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.35rem;
       color: var(--text-muted);
-      font-size: 0.875rem;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
     input[type="text"],
     input[type="url"],
+    input[type="time"],
+    input[type="tel"],
+    input[type="password"],
     select {
       width: 100%;
-      padding: 0.75rem;
-      background: var(--bg);
+      padding: 0.55rem 0.75rem;
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: white;
-      border-radius: 6px;
-      box-sizing: border-box;
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.875rem;
     }
 
-    select[multiple] {
-      height: 120px;
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .checkbox-group {
@@ -189,257 +392,254 @@
       align-items: center;
       gap: 0.5rem;
     }
-
-    .checkbox-group input {
-      margin: 0;
-    }
-
-    .log-viewer {
-      background: black;
-      color: #a5b4fc;
-      font-family: monospace;
-      padding: 1rem;
-      border-radius: 8px;
-      height: 60vh;
-      overflow-y: auto;
-    }
-
-    .log-line {
-      margin: 0;
-      padding: 0.2rem 0;
-      font-size: 0.875rem;
-      border-bottom: 1px solid #1e1e24;
-    }
-
-    .log-line.error {
-      color: #f87171;
-    }
-
-    .log-line.warn {
-      color: #fbbf24;
-    }
-
-    .log-line.info {
-      color: #86efac;
-    }
-
-    .status-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background: var(--success);
-      border-radius: 50%;
-      padding: 0;
-      margin-right: 0.5rem;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.25rem 1.5rem;
-    }
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.5rem;
-    }
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    #card-telegram .stat-value { color: #60a5fa; }
-    #card-whatsapp .stat-value { color: #34d399; }
-    #card-wordpress .stat-value { color: #a78bfa; }
-    #card-failed   .stat-value { color: #f87171; }
+    .checkbox-group label { margin: 0; color: var(--text); font-weight: 500; }
 
     .wp-dest-row {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
-      gap: 0.5rem;
+      gap: 0.4rem;
       align-items: center;
-      margin-bottom: 0.5rem;
+      margin-top: 0.4rem;
     }
+
+    /* Logs */
+    .log-viewer {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 1rem;
+      border-radius: 10px;
+      height: 60vh;
+      overflow-y: auto;
+    }
+    .log-line { margin: 0; padding: 0.25rem 0; font-size: 0.82rem; border-bottom: 1px solid #1e293b; }
+    .log-line.error { color: #fca5a5; }
+    .log-line.warn { color: #fcd34d; }
+    .log-line.info { color: #86efac; }
   </style>
 </head>
 
 <body>
-
-  <div class="header">
-    <h2><span class="status-dot"></span> Telegram Forwarder Admin</h2>
-    <div id="stats">Loading stats...</div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
-    <button class="tab" onclick="switchTab('routes')">Routes Config</button>
-    <button class="tab" onclick="switchTab('logs')">Live Logs</button>
-  </div>
-
-  <!-- Dashboard Tab -->
-  <div id="tab-dashboard" class="content-section active">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
-      <h3 style="margin:0;">Forwarding Dashboard</h3>
-      <button class="btn danger small" onclick="resetStats()">Reset Stats</button>
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <span class="status-dot"></span>
+        <h2>BigTricks Multi-Source Router</h2>
+      </div>
+      <div class="header-right" id="headerRight">
+        <div id="stats">Loading status...</div>
+      </div>
     </div>
 
-    <!-- Summary cards -->
-    <div id="stats-cards" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem;">
-      <div class="stat-card" id="card-total"><div class="stat-label">Total Messages</div><div class="stat-value" id="stat-total">—</div></div>
-      <div class="stat-card" id="card-telegram"><div class="stat-label">Telegram Sends</div><div class="stat-value" id="stat-telegram">—</div></div>
-      <div class="stat-card" id="card-whatsapp"><div class="stat-label">WhatsApp Sends</div><div class="stat-value" id="stat-whatsapp">—</div></div>
-      <div class="stat-card" id="card-wordpress"><div class="stat-label">WordPress Posts</div><div class="stat-value" id="stat-wordpress">—</div></div>
-      <div class="stat-card" id="card-failed"><div class="stat-label">Failed Sends</div><div class="stat-value" id="stat-failed">—</div></div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="tab" onclick="switchTab('routes')">Routes Config</button>
+      <button class="tab" onclick="switchTab('logs')">Live Logs</button>
     </div>
 
-    <!-- Per-route breakdown -->
-    <h4 style="margin-bottom:1rem; color:var(--text-muted);">By Route</h4>
-    <table id="stats-table">
-      <thead>
-        <tr>
-          <th>Route</th>
-          <th>Messages</th>
-          <th>Telegram</th>
-          <th>WhatsApp</th>
-          <th>WordPress</th>
-          <th>Failed</th>
-          <th>Last Activity</th>
-        </tr>
-      </thead>
-      <tbody><tr><td colspan="7" style="color:var(--text-muted)">Loading...</td></tr></tbody>
-    </table>
-  </div>
-  <div id="tab-routes" class="content-section">
-    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-      <h3>Configured Routes</h3>
-      <button class="btn primary" onclick="openModal()">+ Add New Route</button>
+    <!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="content-section active">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+        <h3 style="margin:0;">Forwarding Dashboard</h3>
+        <button class="btn danger small" onclick="resetStats()">Reset Stats</button>
+      </div>
+
+      <div id="stats-cards" class="stats-grid">
+        <div class="stat-card" id="card-total"><div class="stat-label">Total Messages</div><div class="stat-value" id="stat-total">—</div></div>
+        <div class="stat-card" id="card-telegram"><div class="stat-label">Telegram Sends</div><div class="stat-value" id="stat-telegram">—</div></div>
+        <div class="stat-card" id="card-whatsapp"><div class="stat-label">WhatsApp Sends</div><div class="stat-value" id="stat-whatsapp">—</div></div>
+        <div class="stat-card" id="card-wordpress"><div class="stat-label">WordPress Posts</div><div class="stat-value" id="stat-wordpress">—</div></div>
+        <div class="stat-card" id="card-failed"><div class="stat-label">Failed Sends</div><div class="stat-value" id="stat-failed">—</div></div>
+      </div>
+
+      <h4 style="margin-bottom:0.75rem; color:var(--text-muted);">By Route</h4>
+      <div class="card">
+        <table id="stats-table">
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Messages</th>
+              <th>Telegram</th>
+              <th>WhatsApp</th>
+              <th>WordPress</th>
+              <th>Failed</th>
+              <th>Last Activity</th>
+            </tr>
+          </thead>
+          <tbody><tr><td colspan="7" style="color:var(--text-muted)">Loading...</td></tr></tbody>
+        </table>
+      </div>
     </div>
 
-    <table id="routes-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Status</th>
-          <th>Source</th>
-          <th>Telegram Dest</th>
-          <th>WhatsApp Dest</th>
-          <th>WordPress</th>
-          <th>Schedule</th>
-          <th>Processing API</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td colspan="7">Loading routes...</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <!-- Routes Tab -->
+    <div id="tab-routes" class="content-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3 style="margin:0;">Many-to-Many Routes</h3>
+        <button class="btn primary" onclick="openModal()">+ Create Route</button>
+      </div>
 
-  <!-- Logs Tab -->
-  <div id="tab-logs" class="content-section">
-    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: center;">
-      <h3>System Logs</h3>
-      <select id="logFilter" style="width: auto; padding: 0.25rem 0.5rem;" onchange="fetchLogs()">
-        <option value="">All Levels</option>
-        <option value="info">Info</option>
-        <option value="warn">Warnings</option>
-        <option value="error">Errors</option>
-      </select>
-      <button class="btn primary small" onclick="fetchLogs()">Refresh</button>
-      <button class="btn danger small" onclick="clearLogs()">Clear</button>
+      <div class="card">
+        <table id="routes-table">
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Status</th>
+              <th>Sources (TG / WA)</th>
+              <th>Destinations (TG / WA / WP)</th>
+              <th>Schedule</th>
+              <th>Processing</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="7" style="color:var(--text-muted)">Loading routes...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-    <div class="log-viewer" id="log-viewer"></div>
+
+    <!-- Logs Tab -->
+    <div id="tab-logs" class="content-section">
+      <div style="display:flex; gap:0.75rem; margin-bottom:1rem; align-items:center;">
+        <h3 style="margin:0;">System Logs</h3>
+        <select id="logFilter" style="width:auto;" onchange="fetchLogs()">
+          <option value="">All Levels</option>
+          <option value="info">Info</option>
+          <option value="warn">Warnings</option>
+          <option value="error">Errors</option>
+        </select>
+        <button class="btn primary small" onclick="fetchLogs()">Refresh</button>
+        <button class="btn danger small" onclick="clearLogs()">Clear</button>
+      </div>
+      <div class="log-viewer" id="log-viewer"></div>
+    </div>
   </div>
 
-  <!-- Route Modal (Create/Edit) -->
+  <!-- Visual Many-to-Many Route Modal -->
   <div class="modal" id="routeModal">
     <div class="modal-content">
-      <h3 id="modalTitle">Add Route</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3 id="modalTitle" style="margin:0;">Configure Route</h3>
+        <div class="checkbox-group">
+          <input type="checkbox" id="routeEnabled" checked>
+          <label for="routeEnabled">Route Active</label>
+        </div>
+      </div>
+
       <form id="routeForm" onsubmit="saveRoute(event)">
         <input type="hidden" id="routeId">
 
         <div class="form-group">
           <label>Route Name / Description</label>
-          <input type="text" id="routeName" required placeholder="e.g. Deals to Main Channel">
+          <input type="text" id="routeName" required placeholder="e.g. Loot Channels (TG + WA) → Main Deals">
         </div>
 
-        <div class="form-group checkbox-group">
-          <input type="checkbox" id="routeEnabled" checked>
-          <label style="margin: 0; color: white;">Route Enabled</label>
-        </div>
+        <!-- Visual 3-Column Many-to-Many Flow -->
+        <div class="builder-grid">
+          <!-- LEFT: SOURCES (MANY) -->
+          <div class="builder-col">
+            <div class="builder-col-title">
+              <span>1. Sources (Many)</span>
+              <span class="badge blue" id="srcCountBadge">0 selected</span>
+            </div>
 
-        <div class="form-group">
-          <label>Source Channel</label>
-          <select id="routeSource" required>
-            <option value="">Loading channels...</option>
-          </select>
-        </div>
+            <div class="chip-list" id="selectedSourcesChips"></div>
 
-        <div class="form-group">
-          <label>Telegram Destinations (Hold Cmd/Ctrl to select multiple)</label>
-          <select id="routeDestinations" multiple required>
-            <option value="">Loading channels...</option>
-          </select>
-        </div>
+            <div class="picker-box">
+              <label>Add Telegram Source</label>
+              <div class="picker-row">
+                <select id="tgSourcePicker"><option value="">Loading TG channels...</option></select>
+                <button type="button" class="btn small primary" onclick="addSourceFromSelect('tgSourcePicker')">Add</button>
+              </div>
+            </div>
 
-        <div class="form-group">
-          <label style="display: flex; justify-content: space-between;">
-            <span>WhatsApp Destinations (Comma separated)</span>
-            <a href="#" onclick="openWaContactsModal(); return false;"
-              style="color: var(--primary); text-decoration: none; font-size: 0.8rem;">🔍 Find ID</a>
-          </label>
-          <input type="text" id="routeWaDestinations" placeholder="List of WhatsApp IDs...">
-        </div>
+            <div class="picker-box">
+              <label>Add WhatsApp Source (Channel / Group)</label>
+              <div class="picker-row">
+                <select id="waSourcePicker"><option value="">Loading WA channels...</option></select>
+                <button type="button" class="btn small primary" onclick="addSourceFromSelect('waSourcePicker')">Add</button>
+              </div>
+              <div class="picker-row">
+                <input type="text" id="manualSourceInput" placeholder="Or paste ID (e.g. 120363...@newsletter)">
+                <button type="button" class="btn small secondary" onclick="addManualSource()">Add</button>
+              </div>
+            </div>
 
-        <h4 style="margin-top:2rem; border-bottom: 1px solid var(--border); padding-bottom:0.5rem;">WordPress Auto-Post</h4>
-        <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:0.75rem;">Each entry posts the original message to a WordPress endpoint using PROCESSING_AUTH_TOKEN.</p>
-        <div id="wpDestsList"></div>
-        <button type="button" class="btn small" style="background:var(--border); margin-bottom:1rem;" onclick="addWpDest()">+ Add WordPress Destination</button>
-
-        <h4 style="margin-top:2rem; border-bottom: 1px solid var(--border); padding-bottom:0.5rem;">Schedule (Time-based
-          Routing)</h4>
-        <div class="form-group checkbox-group">
-          <input type="checkbox" id="schedEnabled">
-          <label style="margin: 0; color: white;">Enable Schedule Restriction</label>
-        </div>
-        <div style="display: flex; gap: 1rem;">
-          <div class="form-group" style="flex:1">
-            <label>Start Time (HH:MM)</label>
-            <input type="time" id="schedStart" value="00:00">
+            <div class="picker-box">
+              <label>Add X / Twitter Source (Handle)</label>
+              <div class="picker-row">
+                <input type="text" id="xSourceInput" placeholder="Username (e.g. dealztrendz)">
+                <button type="button" class="btn small primary" onclick="addXSource()">Add</button>
+              </div>
+            </div>
           </div>
-          <div class="form-group" style="flex:1">
-            <label>End Time (HH:MM)</label>
-            <input type="time" id="schedEnd" value="23:59">
+
+          <!-- CENTER: PIPELINE -->
+          <div class="builder-center">
+            <div class="flow-arrow">→</div>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--primary);">Pipeline &amp; Filters</div>
+            <div class="checkbox-group" style="justify-content:center;">
+              <input type="checkbox" id="procEnabled" onchange="document.getElementById('procUrl').disabled = !this.checked">
+              <label for="procEnabled" style="font-size:0.78rem;">AI / Affiliate API</label>
+            </div>
+            <input type="url" id="procUrl" placeholder="https://dp.bigtricks.in/processMessage" disabled style="font-size:0.75rem;">
+            <div class="checkbox-group" style="justify-content:center;">
+              <input type="checkbox" id="procSkipError" checked>
+              <label for="procSkipError" style="font-size:0.75rem;">Fallback on API error</label>
+            </div>
+            <hr style="width:100%; border:none; border-top:1px solid #bfdbfe;">
+            <div class="checkbox-group" style="justify-content:center;">
+              <input type="checkbox" id="schedEnabled">
+              <label for="schedEnabled" style="font-size:0.78rem;">Schedule Window</label>
+            </div>
+            <div style="display:flex; gap:0.35rem;">
+              <input type="time" id="schedStart" value="00:00" style="font-size:0.75rem; padding:0.35rem;">
+              <input type="time" id="schedEnd" value="23:59" style="font-size:0.75rem; padding:0.35rem;">
+            </div>
+            <input type="text" id="schedTimezone" value="Local" placeholder="Timezone (e.g. Asia/Kolkata)" style="font-size:0.75rem;">
+          </div>
+
+          <!-- RIGHT: DESTINATIONS (MANY) -->
+          <div class="builder-col">
+            <div class="builder-col-title">
+              <span>2. Destinations (Many)</span>
+              <span class="badge green" id="destCountBadge">0 selected</span>
+            </div>
+
+            <div class="picker-box">
+              <label>Telegram Destinations</label>
+              <div class="chip-list" id="selectedTgDestsChips" style="margin-bottom:0.4rem;"></div>
+              <div class="picker-row">
+                <select id="tgDestPicker"><option value="">Loading TG channels...</option></select>
+                <button type="button" class="btn small primary" onclick="addTgDestFromSelect()">Add</button>
+              </div>
+            </div>
+
+            <div class="picker-box">
+              <label>WhatsApp Destinations</label>
+              <div class="chip-list" id="selectedWaDestsChips" style="margin-bottom:0.4rem;"></div>
+              <div class="picker-row">
+                <select id="waDestPicker"><option value="">Loading WA channels...</option></select>
+                <button type="button" class="btn small primary" onclick="addWaDestFromSelect()">Add</button>
+              </div>
+              <div class="picker-row">
+                <input type="text" id="manualWaDestInput" placeholder="Or paste WA ID (e.g. 120363...@newsletter)">
+                <button type="button" class="btn small secondary" onclick="addManualWaDest()">Add</button>
+              </div>
+            </div>
+
+            <div class="picker-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label style="margin:0;">WordPress Auto-Post</label>
+                <button type="button" class="btn small secondary" onclick="addWpDest()">+ Add WP</button>
+              </div>
+              <div id="wpDestsList"></div>
+            </div>
           </div>
         </div>
-        <div class="form-group">
-          <label>Timezone (e.g. Asia/Kolkata or Local)</label>
-          <input type="text" id="schedTimezone" value="Local" placeholder="Local">
-        </div>
 
-        <h4 style="margin-top:2rem; border-bottom: 1px solid var(--border); padding-bottom:0.5rem;">Affiliate Processing
-        </h4>
-        <div class="form-group checkbox-group">
-          <input type="checkbox" id="procEnabled"
-            onchange="document.getElementById('procUrl').disabled = !this.checked">
-          <label style="margin: 0; color: white;">Enable Microservice Processing</label>
-        </div>
-        <div class="form-group">
-          <label>Processing API URL (POST)</label>
-          <input type="url" id="procUrl" placeholder="https://api.example.com/convert" disabled>
-        </div>
-        <div class="form-group checkbox-group">
-          <input type="checkbox" id="procSkipError" checked>
-          <label style="margin: 0;">Fallback: Forward original if API fails</label>
-        </div>
-
-        <div style="display: flex; gap: 1rem; margin-top: 2rem; justify-content: flex-end;">
-          <button type="button" class="btn" style="background:var(--border);" onclick="closeModal()">Cancel</button>
+        <div style="display:flex; gap:0.75rem; justify-content:flex-end;">
+          <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
           <button type="submit" class="btn primary">Save Route</button>
         </div>
       </form>
@@ -447,170 +647,256 @@
   </div>
 
   <!-- Auth Modal (Telegram Login) -->
-  <div class="modal" id="authModal" style="background: rgba(0,0,0,0.9);">
-    <div class="modal-content" style="max-width: 400px; text-align: center;">
+  <div class="modal" id="authModal">
+    <div class="modal-content" style="max-width:400px; text-align:center;">
       <h3 id="authTitle">Telegram Authentication Required</h3>
-      <p id="authDesc" style="color: var(--text-muted); margin-bottom: 1.5rem;">Connecting to Telegram...</p>
-
-      <form id="authForm" onsubmit="submitAuth(event)" style="display: none;">
+      <p id="authDesc" style="color:var(--text-muted); margin-bottom:1.25rem;">Connecting to Telegram...</p>
+      <form id="authForm" onsubmit="submitAuth(event)" style="display:none;">
         <div class="form-group">
-          <input type="text" id="authInput" required style="text-align: center; font-size: 1.25rem;">
+          <input type="text" id="authInput" required style="text-align:center; font-size:1.15rem;">
         </div>
-        <button type="submit" class="btn primary" style="width: 100%;">Submit</button>
+        <button type="submit" class="btn primary" style="width:100%;">Submit</button>
       </form>
-      <div id="authLoading" style="display: block; padding: 2rem;">
+      <div id="authLoading" style="padding:1.5rem;">
         <span class="badge yellow">Waiting for backend...</span>
-        <div style="margin-top: 1rem;">
-          <a href="#" onclick="resetAuthForm(); return false;"
-            style="font-size: 0.8rem; color: var(--text-muted); text-decoration: underline;">Taking too long? Click to
-            retry</a>
+        <div style="margin-top:0.75rem;">
+          <a href="#" onclick="resetAuthForm(); return false;" style="font-size:0.8rem; color:var(--text-muted);">Retry</a>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- WhatsApp Contacts Modal -->
-  <div class="modal" id="waContactsModal" style="z-index: 60;">
-    <div class="modal-content" style="max-width: 500px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h3 style="margin: 0;">WhatsApp Contacts & Channels</h3>
-        <button class="btn small" style="background:var(--border);" onclick="closeWaContactsModal()">Close</button>
-      </div>
-      <div id="waContactsLoading" style="text-align: center; padding: 2rem;">
-        <span style="color: var(--text-muted);">Fetching from WAHA...</span>
-      </div>
-      <div id="waContactsList" style="max-height: 400px; overflow-y: auto; display: none;"></div>
     </div>
   </div>
 
   <script>
     let channelsList = [];
+    let waContactsList = [];
     let state = { routes: [] };
-    let editingId = null;
 
-// UI State
-function switchTab(tabId) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
-  document.querySelector(`[onclick="switchTab('${tabId}')"]`).classList.add('active');
-  document.getElementById(`tab-${tabId}`).classList.add('active');
+    // Modal selections state
+    let selectedSources = [];
+    let selectedTgDests = [];
+    let selectedWaDests = [];
+    let _wpDests = [];
 
-  if (tabId === 'logs' && !window.sseConnected) connectSSE();
-  if (tabId === 'dashboard') loadStats();
-}
-
-// Authentication
-let authState = {
-  isLoggedIn: false,
-  token: null,
-  lastAuthCheck: 0
-};
-
-function checkAuthStatus() {
-  const now = Date.now();
-  if (now - authState.lastAuthCheck < 30000) return; // Check every 30 seconds
-  authState.lastAuthCheck = now;
-
-  fetch('/status', { credentials: 'include' })
-    .then(res => res.json())
-    .then(data => {
-      if (data.status === 'running') {
-        authState.isLoggedIn = true;
-        updateAuthUI();
-      } else {
-        authState.isLoggedIn = false;
-        updateAuthUI();
-      }
-    })
-    .catch(err => {
-      authState.isLoggedIn = false;
-      updateAuthUI();
-    });
-}
-
-function login() {
-  const password = prompt('Enter admin password:');
-  if (!password) return;
-
-  fetch('/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password })
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (data.success) {
-      authState.isLoggedIn = true;
-      authState.token = data.token;
-      localStorage.setItem('authState', JSON.stringify(authState));
-      updateAuthUI();
-      loadData();
-    } else {
-      alert('Login failed: ' + data.error);
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+      document.querySelector(`[onclick="switchTab('${tabId}')"]`).classList.add('active');
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      if (tabId === 'logs' && !window.sseConnected) connectSSE();
+      if (tabId === 'dashboard') loadStats();
     }
-  })
-  .catch(err => {
-    alert('Login failed: ' + err.message);
-  });
-}
 
-function logout() {
-  fetch('/api/auth/logout', { method: 'POST' })
-    .then(res => res.json())
-    .then(data => {
-      authState.isLoggedIn = false;
-      authState.token = null;
-      localStorage.setItem('authState', JSON.stringify(authState));
-      updateAuthUI();
-    })
-    .catch(err => {
-      console.error('Logout error:', err);
-    });
-}
+    // Auth UI
+    let authState = { isLoggedIn: false, token: null, lastAuthCheck: 0 };
+    function checkAuthStatus() {
+      const now = Date.now();
+      if (now - authState.lastAuthCheck < 30000) return;
+      authState.lastAuthCheck = now;
+      fetch('/status', { credentials: 'include' })
+        .then(r => r.json())
+        .then(data => { authState.isLoggedIn = data.status === 'running'; updateAuthUI(); })
+        .catch(() => { authState.isLoggedIn = false; updateAuthUI(); });
+    }
+    function updateAuthUI() {
+      const btn = document.querySelector('.auth-btn');
+      if (!btn) return;
+      btn.textContent = authState.isLoggedIn ? 'Logout' : 'Login';
+      btn.onclick = authState.isLoggedIn ? logout : login;
+    }
+    function login() {
+      const password = prompt('Enter admin password:');
+      if (!password) return;
+      fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password })
+      }).then(r => r.json()).then(data => {
+        if (data.success) {
+          authState.isLoggedIn = true; authState.token = data.token;
+          localStorage.setItem('authState', JSON.stringify(authState));
+          updateAuthUI(); loadData();
+        } else alert('Login failed: ' + data.error);
+      });
+    }
+    function logout() {
+      fetch('/api/auth/logout', { method: 'POST' }).finally(() => {
+        authState.isLoggedIn = false; authState.token = null;
+        localStorage.setItem('authState', JSON.stringify(authState));
+        updateAuthUI();
+      });
+    }
+    function addAuthButton() {
+      const btn = document.createElement('button');
+      btn.className = 'btn small secondary auth-btn';
+      btn.textContent = 'Login';
+      btn.onclick = login;
+      document.getElementById('headerRight').appendChild(btn);
+    }
 
-function updateAuthUI() {
-  const authBtn = document.querySelector('.auth-btn');
-  if (authState.isLoggedIn) {
-    authBtn.textContent = 'Logout';
-    authBtn.onclick = logout;
-    document.querySelectorAll('.protected').forEach(el => el.style.display = 'block');
-  } else {
-    authBtn.textContent = 'Login';
-    authBtn.onclick = login;
-    document.querySelectorAll('.protected').forEach(el => el.style.display = 'none');
-  }
-}
+    // Platform helpers
+    function isWaId(id) {
+      return String(id).includes('@newsletter') || String(id).includes('@g.us') || String(id).includes('@c.us');
+    }
+    function isXId(id) {
+      return String(id).toLowerCase().startsWith('x:');
+    }
+    function getSourceMeta(id) {
+      if (isXId(id)) return { cls: 'x', prefix: 'X', label: '@' + String(id).slice(2) };
+      if (isWaId(id)) return { cls: 'wa', prefix: 'WA', label: getChannelLabel(id) };
+      return { cls: 'tg', prefix: 'TG', label: getChannelLabel(id) };
+    }
+    function getChannelLabel(id) {
+      const tg = channelsList.find(c => c.id === String(id));
+      if (tg) return tg.name;
+      const wa = waContactsList.find(c => c.id === String(id));
+      if (wa) return wa.name;
+      return id;
+    }
 
-// Add auth button to header
-function addAuthButton() {
-  const header = document.querySelector('.header');
-  const authBtn = document.createElement('button');
-  authBtn.className = 'btn small auth-btn';
-  authBtn.textContent = 'Login';
-  authBtn.onclick = login;
-  header.appendChild(authBtn);
-}
+    // Load Data
+    async function loadData() {
+      try {
+        if (channelsList.length === 0) {
+          const chRes = await fetch('/api/channels').then(r => r.json());
+          if (chRes.success) channelsList = chRes.channels || [];
+        }
+        if (waContactsList.length === 0) {
+          try {
+            const waRes = await fetch('/api/whatsapp/contacts').then(r => r.json());
+            if (waRes.success) {
+              const ch = (waRes.channels?.data || []).map(c => ({ id: c.id, name: c.name || c.id, type: 'WA Channel' }));
+              const chats = (waRes.chats?.data || []).map(c => ({ id: c.id, name: c.name || c.id, type: 'WA Chat' }));
+              waContactsList = [...ch, ...chats];
+            }
+          } catch (_) {}
+        }
+        populatePickers();
 
-    // Modal
+        const stRes = await fetch('/status').then(r => r.json());
+        document.getElementById('stats').innerHTML = `
+          <span class="badge blue">Uptime: ${Math.floor((stRes.uptime || 0) / 60)}m</span>
+          <span class="badge green">Routes: ${stRes.enabledRoutes || 0}/${stRes.totalRoutes || 0} Active</span>
+        `;
+
+        const rRes = await fetch('/api/routes').then(r => r.json());
+        if (rRes.success) {
+          state.routes = rRes.routes || [];
+          renderRoutes();
+        }
+        loadStats();
+      } catch (err) {
+        console.error('Failed to load data', err);
+      }
+    }
+
+    function populatePickers() {
+      const tgOpts = '<option value="">Select Telegram channel/group...</option>' +
+        channelsList.map(c => `<option value="${c.id}">${c.name} (${c.type})</option>`).join('');
+      document.getElementById('tgSourcePicker').innerHTML = tgOpts;
+      document.getElementById('tgDestPicker').innerHTML = tgOpts;
+
+      const waOpts = '<option value="">Select WhatsApp channel/chat...</option>' +
+        waContactsList.map(c => `<option value="${c.id}">${c.name} (${c.type})</option>`).join('');
+      document.getElementById('waSourcePicker').innerHTML = waOpts;
+      document.getElementById('waDestPicker').innerHTML = waOpts;
+    }
+
+    // Visual Builder Chip Renderers
+    function renderBuilderChips() {
+      document.getElementById('srcCountBadge').textContent = `${selectedSources.length} selected`;
+      document.getElementById('selectedSourcesChips').innerHTML = selectedSources.length
+        ? selectedSources.map(id => {
+            const m = getSourceMeta(id);
+            return `<span class="chip ${m.cls}">${m.prefix}: ${m.label} <button type="button" onclick="removeSource('${id}')">×</button></span>`;
+          }).join('')
+        : '<span style="font-size:0.78rem; color:var(--text-muted)">No sources selected yet.</span>';
+
+      document.getElementById('selectedTgDestsChips').innerHTML = selectedTgDests.map(id =>
+        `<span class="chip tg">TG: ${getChannelLabel(id)} <button type="button" onclick="removeTgDest('${id}')">×</button></span>`
+      ).join('');
+
+      document.getElementById('selectedWaDestsChips').innerHTML = selectedWaDests.map(id =>
+        `<span class="chip wa">WA: ${getChannelLabel(id)} <button type="button" onclick="removeWaDest('${id}')">×</button></span>`
+      ).join('');
+
+      const totalDests = selectedTgDests.length + selectedWaDests.length + _wpDests.filter(d => d.endpoint).length;
+      document.getElementById('destCountBadge').textContent = `${totalDests} selected`;
+    }
+
+    function addSourceFromSelect(selectId) {
+      const val = document.getElementById(selectId).value;
+      if (val && !selectedSources.includes(val)) {
+        selectedSources.push(val);
+        renderBuilderChips();
+      }
+      document.getElementById(selectId).value = '';
+    }
+    function addManualSource() {
+      const input = document.getElementById('manualSourceInput');
+      const val = input.value.trim();
+      if (val && !selectedSources.includes(val)) {
+        selectedSources.push(val);
+        renderBuilderChips();
+      }
+      input.value = '';
+    }
+    function addXSource() {
+      const input = document.getElementById('xSourceInput');
+      const handle = input.value.trim().replace(/^@+/, '').toLowerCase();
+      if (!handle) return;
+      const val = `x:${handle}`;
+      if (!selectedSources.includes(val)) {
+        selectedSources.push(val);
+        renderBuilderChips();
+      }
+      input.value = '';
+    }
+    function removeSource(id) { selectedSources = selectedSources.filter(x => x !== id); renderBuilderChips(); }
+
+    function addTgDestFromSelect() {
+      const sel = document.getElementById('tgDestPicker');
+      if (sel.value && !selectedTgDests.includes(sel.value)) {
+        selectedTgDests.push(sel.value);
+        renderBuilderChips();
+      }
+      sel.value = '';
+    }
+    function removeTgDest(id) { selectedTgDests = selectedTgDests.filter(x => x !== id); renderBuilderChips(); }
+
+    function addWaDestFromSelect() {
+      const sel = document.getElementById('waDestPicker');
+      if (sel.value && !selectedWaDests.includes(sel.value)) {
+        selectedWaDests.push(sel.value);
+        renderBuilderChips();
+      }
+      sel.value = '';
+    }
+    function addManualWaDest() {
+      const input = document.getElementById('manualWaDestInput');
+      const val = input.value.trim();
+      if (val && !selectedWaDests.includes(val)) {
+        selectedWaDests.push(val);
+        renderBuilderChips();
+      }
+      input.value = '';
+    }
+    function removeWaDest(id) { selectedWaDests = selectedWaDests.filter(x => x !== id); renderBuilderChips(); }
+
+    // Modal Open/Close
     function openModal(route = null) {
-      editingId = route ? route.id : null;
-      document.getElementById('modalTitle').textContent = route ? 'Edit Route' : 'Add Route';
-
+      document.getElementById('modalTitle').textContent = route ? 'Edit Many-to-Many Route' : 'Create Many-to-Many Route';
       document.getElementById('routeId').value = route?.id || '';
       document.getElementById('routeName').value = route?.name || '';
-      document.getElementById('routeEnabled').checked = route ? route.enabled : true;
-      document.getElementById('routeSource').value = route?.source || '';
+      document.getElementById('routeEnabled').checked = route ? route.enabled !== false : true;
 
-      // Select destinations
-      const destSelect = document.getElementById('routeDestinations');
-      Array.from(destSelect.options).forEach(opt => {
-        opt.selected = route?.destinations?.includes(opt.value);
-      });
+      const srcs = Array.isArray(route?.sources) && route.sources.length
+        ? route.sources
+        : (route?.source ? [route.source] : []);
+      selectedSources = [...srcs.map(String)];
+      selectedTgDests = [...(route?.destinations || []).map(String)];
+      selectedWaDests = [...(route?.waDestinations || []).map(String)];
+      _wpDests = (route?.wpDestinations || []).map(d => ({ ...d }));
 
-      document.getElementById('routeWaDestinations').value = (route?.waDestinations || []).join(', ');
-
-      // WordPress destinations
-      _openModalWpSync(route?.wpDestinations || []);
+      renderWpDests(_wpDests);
+      renderBuilderChips();
 
       document.getElementById('procEnabled').checked = route?.processing?.enabled || false;
       document.getElementById('procUrl').value = route?.processing?.url || '';
@@ -624,91 +910,44 @@ function addAuthButton() {
 
       document.getElementById('routeModal').classList.add('active');
     }
+    function closeModal() { document.getElementById('routeModal').classList.remove('active'); }
 
-    function closeModal() {
-      document.getElementById('routeModal').classList.remove('active');
-    }
-
-    // API Calls
-    async function loadData() {
-      try {
-        // Fetch channels once
-        if (channelsList.length === 0) {
-          const chRes = await fetch('/api/channels').then(r => r.json());
-          if (chRes.success) {
-            channelsList = chRes.channels;
-            populateChannelDropdowns();
-          }
-        }
-
-        // Fetch stats
-        const stRes = await fetch('/status').then(r => r.json());
-        document.getElementById('stats').innerHTML = `
-          <span class="badge blue">Uptime: ${Math.floor(stRes.uptime / 60)}m</span>
-          <span class="badge green">Routes: ${stRes.enabledRoutes}/${stRes.totalRoutes} Active</span>
-        `;
-
-        // Fetch routes
-        const rRes = await fetch('/api/routes').then(r => r.json());
-        if (rRes.success) {
-          state.routes = rRes.routes;
-          renderRoutes();
-        }
-
-        // Load dashboard stats on initial load
-        loadStats();
-      } catch (err) {
-        console.error('Failed to load data', err);
-      }
-    }
-
-    function populateChannelDropdowns() {
-      const src = document.getElementById('routeSource');
-      const dst = document.getElementById('routeDestinations');
-
-      const opts = channelsList.map(c => `<option value="${c.id}">${c.name} (${c.type})</option>`).join('');
-      src.innerHTML = '<option value="">Select source...</option>' + opts;
-      dst.innerHTML = opts;
-    }
-
-    function getChannelName(id) {
-      const ch = channelsList.find(c => c.id === String(id));
-      return ch ? ch.name : id;
-    }
-
+    // Render Routes Table
     function renderRoutes() {
       const tbody = document.querySelector('#routes-table tbody');
       if (state.routes.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9">No routes configured.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted)">No routes configured.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = state.routes.map(r => `
-        <tr>
-          <td><strong>${r.name || 'Unnamed'}</strong><br><small style="color:var(--text-muted)">${r.id}</small></td>
-          <td><span class="badge ${r.enabled ? 'green' : 'red'}">${r.enabled ? 'Active' : 'Disabled'}</span></td>
-          <td>${getChannelName(r.source)}</td>
-          <td>${r.destinations.map(d => `<div style="font-size:0.875rem">${getChannelName(d)}</div>`).join('')}</td>
-          <td>${(r.waDestinations || []).map(d => `<div style="font-size:0.875rem; color:#86efac;">${d}</div>`).join('') || '<span style="color:var(--text-muted)">None</span>'}</td>
-          <td>${(r.wpDestinations || []).length > 0
-          ? (r.wpDestinations || []).map(d => `<div style="font-size:0.75rem; color:#a78bfa;">${d.siteurl || d.endpoint}</div>`).join('')
-          : '<span style="color:var(--text-muted)">None</span>'}</td>
-          <td>
-            ${r.schedule?.enabled
-          ? `<span class="badge blue">⌚ ${r.schedule.startTime} - ${r.schedule.endTime}</span><br><small style="font-size:10px">${r.schedule.timezone || 'Local'}</small>`
-          : '<span class="badge" style="background:var(--border)">Always Active</span>'}
-          </td>
-          <td>
-            ${r.processing?.enabled
-          ? `<span class="badge yellow">API Enabled</span><br><small style="font-size:10px">${r.processing.url}</small>`
-          : '<span class="badge" style="background:var(--border)">Disabled</span>'}
-          </td>
-          <td>
-            <button class="btn small" style="background:#475569" onclick="editRoute('${r.id}')">Edit</button>
-            <button class="btn danger small" onclick="deleteRoute('${r.id}')">Del</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = state.routes.map(r => {
+        const srcs = (Array.isArray(r.sources) && r.sources.length) ? r.sources : (r.source ? [r.source] : []);
+        const srcHtml = srcs.map(s => {
+          const m = getSourceMeta(s);
+          return `<span class="chip ${m.cls}">${m.prefix}: ${m.label}</span>`;
+        }).join('');
+
+        const destHtml = [
+          ...(r.destinations || []).map(d => `<span class="chip tg">TG: ${getChannelLabel(d)}</span>`),
+          ...(r.waDestinations || []).map(d => `<span class="chip wa">WA: ${getChannelLabel(d)}</span>`),
+          ...(r.wpDestinations || []).map(d => `<span class="chip wp">WP: ${d.siteurl || d.endpoint}</span>`)
+        ].join('');
+
+        return `
+          <tr>
+            <td><strong>${r.name || 'Unnamed'}</strong><br><small style="color:var(--text-muted)">${r.id}</small></td>
+            <td><span class="badge ${r.enabled !== false ? 'green' : 'red'}">${r.enabled !== false ? 'Active' : 'Disabled'}</span></td>
+            <td><div class="chip-list">${srcHtml || '<span class="badge gray">None</span>'}</div></td>
+            <td><div class="chip-list">${destHtml || '<span class="badge gray">None</span>'}</div></td>
+            <td>${r.schedule?.enabled ? `<span class="badge blue">${r.schedule.startTime}–${r.schedule.endTime}</span><br><small style="color:var(--text-muted)">${r.schedule.timezone || 'Local'}</small>` : '<span class="badge gray">Always</span>'}</td>
+            <td>${r.processing?.enabled ? `<span class="badge yellow">API On</span><br><small style="color:var(--text-muted)">${r.processing.url}</small>` : '<span class="badge gray">Off</span>'}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn small secondary" onclick="editRoute('${r.id}')">Edit</button>
+              <button class="btn small danger" onclick="deleteRoute('${r.id}')">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function editRoute(id) {
@@ -724,22 +963,19 @@ function addAuthButton() {
 
     async function saveRoute(e) {
       e.preventDefault();
-
-      const destSelect = document.getElementById('routeDestinations');
-      const destinations = Array.from(destSelect.selectedOptions).map(o => o.value);
-
-      const waRaw = document.getElementById('routeWaDestinations').value;
-      const waDestinations = waRaw ? waRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-
-      // Collect WordPress destinations from dynamic rows
+      if (selectedSources.length === 0) return alert('Please add at least one Source (Telegram or WhatsApp).');
       const wpDestinations = getWpDests();
+      if (selectedTgDests.length === 0 && selectedWaDests.length === 0 && wpDestinations.length === 0) {
+        return alert('Please add at least one Destination (Telegram, WhatsApp, or WordPress).');
+      }
 
       const payload = {
         name: document.getElementById('routeName').value,
         enabled: document.getElementById('routeEnabled').checked,
-        source: document.getElementById('routeSource').value,
-        destinations,
-        waDestinations,
+        source: selectedSources[0],
+        sources: selectedSources,
+        destinations: selectedTgDests,
+        waDestinations: selectedWaDests,
         wpDestinations,
         schedule: {
           enabled: document.getElementById('schedEnabled').checked,
@@ -755,92 +991,64 @@ function addAuthButton() {
       };
 
       const id = document.getElementById('routeId').value;
-      const method = id ? 'PUT' : 'POST';
-      const url = id ? `/api/routes/${id}` : '/api/routes';
-
-      if (id) payload.id = id;
-
-      await fetch(url, {
-        method,
+      const res = await fetch(id ? `/api/routes/${id}` : '/api/routes', {
+        method: id ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+        body: JSON.stringify(id ? { ...payload, id } : payload)
+      }).then(r => r.json());
 
+      if (!res.success) return alert('Error saving route: ' + (res.error || 'Unknown error'));
       closeModal();
       loadData();
     }
 
-    // ── WordPress Destination Helpers ─────────────────────────────────────────
+    // WordPress Rows
     function renderWpDests(wpDests) {
-      const container = document.getElementById('wpDestsList');
-      container.innerHTML = wpDests.map((d, i) => wpDestRow(i, d.endpoint, d.siteurl)).join('');
+      document.getElementById('wpDestsList').innerHTML = wpDests.map((d, i) => `
+        <div class="wp-dest-row" id="wpRow_${i}">
+          <input type="url" placeholder="POST Endpoint" value="${d.endpoint || ''}" oninput="updateWpDest(${i},'endpoint',this.value)">
+          <input type="url" placeholder="Site URL" value="${d.siteurl || ''}" oninput="updateWpDest(${i},'siteurl',this.value)">
+          <button type="button" class="btn danger small" onclick="removeWpDest(${i})">✕</button>
+        </div>
+      `).join('');
     }
-
-    function wpDestRow(idx, endpoint = '', siteurl = '') {
-      return `<div class="wp-dest-row" id="wpRow_${idx}">
-        <input type="url" placeholder="Endpoint URL (POST)" value="${endpoint}" oninput="updateWpDest(${idx},'endpoint',this.value)">
-        <input type="url" placeholder="Site URL (e.g. https://myblog.com)" value="${siteurl}" oninput="updateWpDest(${idx},'siteurl',this.value)">
-        <button type="button" class="btn danger small" onclick="removeWpDest(${idx})">✕</button>
-      </div>`;
-    }
-
-    let _wpDests = [];
-    function addWpDest() {
-      _wpDests.push({ endpoint: '', siteurl: '' });
-      renderWpDests(_wpDests);
-    }
-    function removeWpDest(idx) {
-      _wpDests.splice(idx, 1);
-      renderWpDests(_wpDests);
-    }
-    function updateWpDest(idx, field, val) {
-      if (!_wpDests[idx]) _wpDests[idx] = {};
-      _wpDests[idx][field] = val;
-    }
+    function addWpDest() { _wpDests.push({ endpoint: '', siteurl: '' }); renderWpDests(_wpDests); renderBuilderChips(); }
+    function removeWpDest(idx) { _wpDests.splice(idx, 1); renderWpDests(_wpDests); renderBuilderChips(); }
+    function updateWpDest(idx, field, val) { if (!_wpDests[idx]) _wpDests[idx] = {}; _wpDests[idx][field] = val; }
     function getWpDests() {
-      // Re-read from DOM to get latest values
-      const rows = document.querySelectorAll('[id^="wpRow_"]');
-      return Array.from(rows).map(row => {
+      return Array.from(document.querySelectorAll('[id^="wpRow_"]')).map(row => {
         const inputs = row.querySelectorAll('input');
         return { endpoint: inputs[0].value.trim(), siteurl: inputs[1].value.trim() };
       }).filter(d => d.endpoint);
     }
 
-    // Override renderWpDests to also sync _wpDests
-    function _openModalWpSync(wpDests) {
-      _wpDests = wpDests.map(d => ({ ...d }));
-      renderWpDests(_wpDests);
-    }
-
-    // ── Stats Dashboard ───────────────────────────────────────────────────────
+    // Stats Dashboard
     async function loadStats() {
       try {
         const res = await fetch('/api/stats').then(r => r.json());
         if (!res.success) return;
-        const t = res.totals;
-        document.getElementById('stat-total').textContent     = t.messages  ?? 0;
-        document.getElementById('stat-telegram').textContent  = t.telegram  ?? 0;
-        document.getElementById('stat-whatsapp').textContent  = t.whatsapp  ?? 0;
+        const t = res.totals || {};
+        document.getElementById('stat-total').textContent = t.messages ?? 0;
+        document.getElementById('stat-telegram').textContent = t.telegram ?? 0;
+        document.getElementById('stat-whatsapp').textContent = t.whatsapp ?? 0;
         document.getElementById('stat-wordpress').textContent = t.wordpress ?? 0;
-        document.getElementById('stat-failed').textContent    = t.failed    ?? 0;
+        document.getElementById('stat-failed').textContent = t.failed ?? 0;
 
         const tbody = document.querySelector('#stats-table tbody');
         const routes = Object.entries(res.byRoute || {});
-        if (routes.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted)">No data yet — forwards will appear here.</td></tr>';
-        } else {
-          tbody.innerHTML = routes.map(([id, r]) => `
+        tbody.innerHTML = routes.length === 0
+          ? '<tr><td colspan="7" style="color:var(--text-muted)">No data yet — forwards will appear here.</td></tr>'
+          : routes.map(([id, r]) => `
             <tr>
               <td><strong>${r.name || id}</strong><br><small style="color:var(--text-muted)">${id}</small></td>
               <td><span class="badge blue">${r.messages}</span></td>
               <td>${r.telegram}</td>
               <td>${r.whatsapp}</td>
-              <td style="color:#a78bfa">${r.wordpress}</td>
-              <td style="color:#f87171">${r.failed}</td>
+              <td style="color:var(--wp); font-weight:600;">${r.wordpress}</td>
+              <td style="color:var(--danger); font-weight:600;">${r.failed}</td>
               <td><small style="color:var(--text-muted)">${r.lastForwarded ? new Date(r.lastForwarded).toLocaleString() : '—'}</small></td>
             </tr>
           `).join('');
-        }
       } catch (err) {
         console.error('Failed to load stats', err);
       }
@@ -852,196 +1060,87 @@ function addAuthButton() {
       loadStats();
     }
 
-    // Logs Logic
+    // Logs
     function renderLogLines(logs) {
       const viewer = document.getElementById('log-viewer');
       const filter = document.getElementById('logFilter').value;
-
-      viewer.innerHTML = logs
+      viewer.innerHTML = (logs || [])
         .filter(l => !filter || l.level === filter)
         .map(l => `<p class="log-line ${l.level}">[${l.timestamp.split('T')[1].slice(0, 8)}] [${l.level.toUpperCase()}] ${l.message}</p>`)
         .join('');
-
       viewer.scrollTop = viewer.scrollHeight;
     }
-
     async function fetchLogs() {
       const limit = document.getElementById('logFilter').value ? 500 : 200;
       const res = await fetch(`/api/logs?limit=${limit}`).then(r => r.json());
       renderLogLines(res.logs);
     }
-
     async function clearLogs() {
       await fetch('/api/logs', { method: 'DELETE' });
       document.getElementById('log-viewer').innerHTML = '';
     }
-
     function connectSSE() {
       if (window.sseConnected) return;
       window.sseConnected = true;
-
       const source = new EventSource('/api/logs/stream');
       source.onmessage = (e) => {
         const log = JSON.parse(e.data);
         const filter = document.getElementById('logFilter').value;
         if (filter && log.level !== filter) return;
-
         const viewer = document.getElementById('log-viewer');
         const p = document.createElement('p');
         p.className = `log-line ${log.level}`;
         p.textContent = `[${log.timestamp.split('T')[1].slice(0, 8)}] [${log.level.toUpperCase()}] ${log.message}`;
         viewer.appendChild(p);
-
         if (viewer.childNodes.length > 500) viewer.removeChild(viewer.firstChild);
         if (viewer.scrollHeight - viewer.scrollTop < 600) viewer.scrollTop = viewer.scrollHeight;
       };
     }
 
+    // Telegram Auth Polling
     let lastSubmittedAuthStepId = null;
-
-    function resetAuthForm() {
-      lastSubmittedAuthStepId = null;
-      checkAuth();
-    }
-
-    // Telegram UI Auth Polling
+    function resetAuthForm() { lastSubmittedAuthStepId = null; checkAuth(); }
     async function checkAuth() {
       try {
         const stRes = await fetch('/status').then(r => r.json());
         if (stRes.needsAuth) {
           if (lastSubmittedAuthStepId === stRes.authStepId) return;
-
           document.getElementById('authModal').classList.add('active');
           document.getElementById('authLoading').style.display = 'none';
           document.getElementById('authForm').style.display = 'block';
-
           const input = document.getElementById('authInput');
           const desc = document.getElementById('authDesc');
-
-          if (stRes.authType === 'phone') {
-            desc.textContent = 'Enter your Telegram phone number (e.g. +919876543210)';
-            input.placeholder = '+1234567890';
-            input.type = 'tel';
-          } else if (stRes.authType === 'code') {
-            desc.textContent = 'Enter the OTP sent to your Telegram app';
-            input.placeholder = '12345';
-            input.type = 'text';
-          } else if (stRes.authType === 'password') {
-            desc.textContent = 'Enter your 2FA password';
-            input.placeholder = 'Password';
-            input.type = 'password';
-          }
-
+          if (stRes.authType === 'phone') { desc.textContent = 'Enter Telegram phone number (+91...)'; input.type = 'tel'; }
+          else if (stRes.authType === 'code') { desc.textContent = 'Enter OTP sent to Telegram'; input.type = 'text'; }
+          else if (stRes.authType === 'password') { desc.textContent = 'Enter 2FA password'; input.type = 'password'; }
           document.getElementById('authForm').dataset.type = stRes.authType;
           document.getElementById('authForm').dataset.stepId = stRes.authStepId;
         } else {
           document.getElementById('authModal').classList.remove('active');
         }
-      } catch (err) { }
+      } catch (_) {}
     }
-
     async function submitAuth(e) {
       e.preventDefault();
       const type = e.target.dataset.type;
       const stepId = parseInt(e.target.dataset.stepId, 10);
       const value = document.getElementById('authInput').value;
-
       lastSubmittedAuthStepId = stepId;
-
       document.getElementById('authForm').style.display = 'none';
       document.getElementById('authLoading').style.display = 'block';
-      document.getElementById('authDesc').textContent = 'Sending to Telegram...';
-
-      try {
-        await fetch(`/api/auth/${type}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ value })
-        });
-        document.getElementById('authInput').value = '';
-      } catch (err) {
-        alert('Failed to submit auth data');
-      }
+      await fetch(`/api/auth/${type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value }) });
+      document.getElementById('authInput').value = '';
     }
 
     setInterval(checkAuth, 2500);
     checkAuth();
 
-    // WhatsApp Contacts Lookup
-    async function openWaContactsModal() {
-      document.getElementById('waContactsModal').classList.add('active');
-      document.getElementById('waContactsLoading').style.display = 'block';
-      document.getElementById('waContactsList').style.display = 'none';
-      document.getElementById('waContactsList').innerHTML = '';
-
-      try {
-        const res = await fetch('/api/whatsapp/contacts').then(r => r.json());
-        if (!res.success) throw new Error(res.error || 'Failed to fetch');
-
-        let html = '';
-
-        if (res.channels && res.channels.data.length > 0) {
-          console.log(res.channels);
-          html += '<h4 style="margin-bottom: 0.5rem; color: var(--text-muted);">Channels</h4>';
-          html += res.channels.data.map(c => `
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg); margin-bottom: 0.5rem; border-radius: 6px;">
-              <div><strong>${c.name}</strong><br><small style="color:var(--text-muted)">${c.id}</small></div>
-              <button class="btn small primary" onclick="addWaContact('${c.id}')">Add</button>
-            </div>
-          `).join('');
-        }
-
-        if (res.chats && res.chats.data.length > 0) {
-          html += '<h4 style="margin-bottom: 0.5rem; margin-top: 1rem; color: var(--text-muted);">Chats / Groups</h4>';
-          html += res.chats.data.map(c => `
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg); margin-bottom: 0.5rem; border-radius: 6px;">
-              <div><strong>${c.name || 'Unknown'}</strong><br><small style="color:var(--text-muted)">${c.id}</small></div>
-              <button class="btn small primary" onclick="addWaContact('${c.id}')">Add</button>
-            </div>
-          `).join('');
-        }
-
-        if (html === '') {
-          html = '<p style="text-align: center; color: var(--text-muted);">No contacts found.</p>';
-        }
-
-        document.getElementById('waContactsList').innerHTML = html;
-      } catch (err) {
-        document.getElementById('waContactsList').innerHTML = `<p style="color: var(--danger); text-align: center;">Error: WAHA base URL or API key might be missing.</p>`;
-      } finally {
-        document.getElementById('waContactsLoading').style.display = 'none';
-        document.getElementById('waContactsList').style.display = 'block';
-      }
-    }
-
-    function closeWaContactsModal() {
-      document.getElementById('waContactsModal').classList.remove('active');
-    }
-
-    function addWaContact(id) {
-      const input = document.getElementById('routeWaDestinations');
-      let current = input.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!current.includes(id)) {
-        current.push(id);
-        input.value = current.join(', ');
-      }
-      closeWaContactsModal();
-    }
-
-// Init
-// Check for saved auth state
-const savedAuth = localStorage.getItem('authState');
-if (savedAuth) {
-  authState = JSON.parse(savedAuth);
-}
-
-addAuthButton();
-checkAuthStatus();
-setInterval(checkAuthStatus, 30000);
-
-loadData();
-// Auto-refresh disabled because it resets modal state
-// setInterval(loadData, 5000);
+    const savedAuth = localStorage.getItem('authState');
+    if (savedAuth) authState = JSON.parse(savedAuth);
+    addAuthButton();
+    checkAuthStatus();
+    setInterval(checkAuthStatus, 30000);
+    loadData();
   </script>
 </body>
 
