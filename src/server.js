@@ -25,6 +25,35 @@ function generateId() {
   return `route_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function sanitizeWhatsAppWebhookPayload(value, key = "", parentKey = "") {
+  const normalizedKey = key.toLowerCase();
+  if (["body", "text", "caption", "message"].includes(normalizedKey)) {
+    const length = typeof value === "string" ? value.length : 0;
+    return `[redacted; ${length} characters]`;
+  }
+  if (/token|secret|api.?key|authorization/.test(normalizedKey)) {
+    return "[redacted]";
+  }
+  if (parentKey === "media" && normalizedKey === "data") {
+    const length = typeof value === "string" ? value.length : 0;
+    return `[redacted media data; ${length} characters]`;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) =>
+      sanitizeWhatsAppWebhookPayload(item, key, parentKey),
+    );
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([childKey, childValue]) => [
+        childKey,
+        sanitizeWhatsAppWebhookPayload(childValue, childKey, key.toLowerCase()),
+      ]),
+    );
+  }
+  return value;
+}
+
 /**
  * Fetches all channel/group dialogs from the Telegram client.
  * Returns array of { id, name, type, username }
@@ -71,6 +100,11 @@ function createServer(state) {
     if (expectedSecret && req.headers["x-webhook-secret"] !== expectedSecret) {
       return res.status(401).json({ success: false, error: "Invalid webhook secret" });
     }
+    logger.info(
+      `[WhatsAppIngest] Received webhook payload: ${JSON.stringify(
+        sanitizeWhatsAppWebhookPayload(req.body),
+      )}`,
+    );
     res.json({ success: true, accepted: true });
     handleWhatsAppWebhook(state, req.body).catch((err) => {
       logger.error(`[WhatsAppIngest] Error processing webhook: ${err.message}`);
