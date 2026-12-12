@@ -180,7 +180,7 @@ async function forwardMessage(
         if (!photoUrl && originalMessage.media.photo) {
           photoUrl = `https://media.bigtricks.in/file/${originalMessage.media.photo.id}`;
         }
-        if (photoUrl) {
+        if (photoUrl || originalMessage._mediaBuffer) {
           logger.info(
             `[Forwarder] → Sending WhatsApp image to ${waDest} (route: ${route.id})`,
           );
@@ -188,6 +188,11 @@ async function forwardMessage(
             photoUrl,
             textToSend,
             waDest,
+            {
+              mediaBase64: originalMessage._mediaBuffer?.toString("base64"),
+              mediaType: originalMessage._mediaMimetype || "image/jpeg",
+              filename: originalMessage._mediaFilename || undefined,
+            },
           );
         } else if (hasText && route.filters?.allowText !== false) {
           logger.info(

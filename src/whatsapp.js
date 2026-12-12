@@ -30,7 +30,12 @@ const sendTextMessage = async (text, chatId) => {
   }
 };
 
-const sendImageMessage = async (imageUrl, caption = "", chatId) => {
+const sendImageMessage = async (
+  imageUrl,
+  caption = "",
+  chatId,
+  { mediaBase64, mediaType = "image/jpeg", filename = "image.jpg" } = {},
+) => {
   if (!process.env.WAHA_BASE_URL || !process.env.WAHA_API_KEY) {
     logger.warn("[WhatsApp] WAHA credentials not configured in .env");
     return { success: false, error: "Credentials missing" };
@@ -41,10 +46,10 @@ const sendImageMessage = async (imageUrl, caption = "", chatId) => {
       `${process.env.WAHA_BASE_URL}/api/whatsapp/send-media`,
       {
         to: chatId,
-        mediaUrl: imageUrl,
-        caption: caption,
-        filename: "image.jpg",
-        mediaType: "image/jpeg",
+        ...(mediaBase64 ? { mediaBase64 } : { mediaUrl: imageUrl }),
+        caption,
+        filename,
+        mediaType,
       },
       {
         headers: {
